@@ -1,0 +1,349 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Hockey Tracker</title><meta name="description" content="Track hockey player and team stats: goals, assists, shots, hits, faceoffs, ice time and penalties."><meta name="theme-color" content="#c8102e"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:#f3f3f3;--cd:#fff;--tx:#111;--mu:#666;--ac:#c8102e;--ab:#fff;--ln:#dcdcdc;--ok:#111;--no:#c8102e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#000;--cd:#141414;--tx:#fff;--mu:#a6a6a6;--ac:#e11d2e;--ab:#fff;--ln:#2e2e2e;--ok:#fff;--no:#ff5a69}}
+:root[data-theme=dark]{--bg:#000;--cd:#141414;--tx:#fff;--mu:#a6a6a6;--ac:#e11d2e;--ab:#fff;--ln:#2e2e2e;--ok:#fff;--no:#ff5a69}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+#app{max-width:640px;margin:0 auto;padding:12px 12px 96px}
+h1{font-size:24px;margin:8px 0;border-left:5px solid var(--ac);padding-left:8px}h2{font-size:18px;margin:16px 0 6px}
+button{font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--ln);background:var(--cd);color:var(--tx)}
+button:active{opacity:.6}
+.pri,.sel,.seg .on{background:var(--ac);color:var(--ab);border-color:var(--ac)}
+.b{padding:14px 4px;font-weight:600}.ok{color:var(--ok)}.no,.x{color:var(--no)}
+input,select{width:100%;box-sizing:border-box;padding:10px;margin:6px 0;font-size:16px;border:1px solid var(--ln);border-radius:10px;background:var(--cd);color:var(--tx)}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:12px;margin:10px 0}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.top{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.mu{color:var(--mu);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ice.on{background:var(--ac);color:var(--ab);border-color:var(--ac)}
+.add{display:flex;gap:6px;align-items:center}.add input:first-child{width:70px}.add button{flex:none}
+.seg,.chips{display:flex;gap:6px;margin:8px 0}.seg button,.chips .b{flex:1}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{padding:8px 6px;text-align:center;border-bottom:1px solid var(--ln)}
+th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--bg)}.tt{font-weight:700}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:20}.md{width:88%;max-width:380px}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--cd);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+#nav button{flex:1;border:0;border-radius:0;padding:16px;background:none;color:var(--mu);font-weight:600}#nav .on{color:var(--ac)}
+.rk{width:100%;border-radius:10px;background:var(--cd);border:1px solid var(--ln);touch-action:manipulation}.rk .l{fill:none;stroke:var(--mu);stroke-width:.6}.rk .g{fill:var(--no)}.rk .s{fill:none;stroke:var(--tx);stroke-width:.9}.ln{width:auto;margin:0 6px 0 0;padding:6px}.ld{padding-left:18px}.av{width:36px;height:36px;border-radius:50%;object-fit:cover;vertical-align:middle;background:var(--ln)}.av.big{width:96px;height:96px}.bar{display:flex;align-items:center;gap:8px;margin:6px 0}.bl{width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.bt{flex:1;background:var(--ln);border-radius:6px;height:14px;overflow:hidden}.bt i{display:block;height:100%;background:var(--ac)}.lb{padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--cd);display:inline-block;cursor:pointer}textarea{width:100%;box-sizing:border-box;padding:10px;font:inherit;border:1px solid var(--ln);border-radius:10px;background:var(--cd);color:var(--tx)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two .card{margin:0;padding:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}.g2 .b{padding:12px 2px;font-size:14px}.bn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.bn .b{padding:10px 4px}
+.two{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px}.two .card.tl{padding:6px}.th{display:flex;justify-content:space-between;align-items:center;gap:4px;font-size:13px}.th b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.th .ice{padding:3px 7px;font-size:12px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin:5px 0 3px}.g3 .b{padding:9px 0;font-size:12px}.tl .mu{font-size:11px}.cc .b,.cc button{padding:7px 4px;font-size:13px}.cc .chips{margin:4px 0}.bn .b{padding:5px 2px}.bnn{font-size:18px;font-weight:700}.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(78px,1fr));gap:8px;margin:10px 0}
+@page{margin:12mm}
+.paper{--bg:#fff;--cd:#fff;--tx:#000;--mu:#555;--ln:#ccc;--ac:#c8102e;--ab:#fff;--ok:#000;--no:#c8102e;background:#fff;color:#000;padding:12px;border-radius:8px}
+.paper table{font-size:12px}.paper .sc{overflow:visible}.paper .card{border:1px solid #ccc;break-inside:avoid;margin:6px 0}.paper .rk{max-width:320px}
+.sh{width:100%;border-collapse:collapse;margin-bottom:16px;break-after:page;page-break-after:always}
+.sh:last-child{break-after:auto;page-break-after:auto}
+.sh>thead>tr>td,.sh>tbody>tr>td,.sh>tfoot>tr>td{text-align:left;position:static;border:0;padding:0;background:none}
+.sh>thead>tr>td{padding-bottom:6px;border-bottom:3px solid #c8102e}
+.sh>tfoot>tr>td{padding-top:6px;border-top:1px solid #ccc;font-size:11px;color:#555}
+.ph{display:flex;gap:12px;align-items:center}.pf{display:none}
+.noprint input[type=checkbox]{width:auto;margin:0 6px 0 0}
+@media print{body{background:#fff!important}.noprint,#nav{display:none!important}#app{padding:0!important;max-width:none!important}.paper{padding:0;border-radius:0}:root{padding:0!important}.onlyscr{display:none}.sh>tfoot>tr>td{height:14mm;border:0}.pf{display:block;position:fixed;bottom:0;left:0;right:0;padding:4px 0;border-top:1px solid #ccc;font-size:11px;color:#555;background:#fff}}
+.seg{flex-wrap:wrap}.seg button{padding:8px 6px;font-size:14px}
+</style></head><body><div id="app"></div>
+<nav id="nav"><button data-a="tab" data-t="dash">Dashboard</button><button data-a="tab" data-t="games">Games</button><button data-a="tab" data-t="teams">Teams</button><button data-a="tab" data-t="reports">Reports</button></nav>
+<script>
+const $=s=>document.querySelector(s);
+let S={teams:[],games:[]},ui={tab:'dash',game:null,rep:'team',rt:'',rg:'',rp:'',pen:null,cd:null,shot:null,an:false,msg:'',err:'',prof:null,am:(()=>{try{return localStorage.getItem('hk-acc')?'in':'up'}catch(e){return 'up'}})()};
+let KEY='hk',me=null;try{me=localStorage.getItem('hk-ses')}catch(e){}if(me)KEY='hk:'+me;
+let lastJ='';const cmpJ=()=>JSON.stringify(S,(k,v)=>k=='mod'?undefined:v);
+function load(){S={teams:[],games:[]};try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}if(!S.mod)S.mod=Date.now();lastJ=cmpJ()}
+load();
+const save=()=>{try{const j=cmpJ();if(j!==lastJ){S.mod=Date.now();lastJ=j}localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const K=['g','a','sog','hit','pm','fow','fol','pim','toi'];
+const REASONS=['Tripping','Hooking','Slashing','Holding','Interference','High-sticking','Roughing','Cross-checking','Boarding','Charging','Fighting','Too many men','Delay of game','Misconduct','Other'];
+const blank=()=>({g:0,a:0,sog:0,hit:0,pm:0,fow:0,fol:0,toi:0,pim:0,sv:0,ga:0,pens:[]});
+const tot=()=>({...blank(),gp:0});
+const fmt=s=>{s=Math.round(s);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*6e4).toISOString().slice(0,10);
+const T=id=>S.teams.find(t=>t.id==id),G=()=>S.games.find(g=>g.id==ui.game);
+const st=(g,p)=>{const s=g.stats[p]||(g.stats[p]=blank());if(s.sv==null){s.sv=0;s.ga=0}return s};
+const toiOf=(g,p)=>st(g,p).toi+(g.on[p]?(Date.now()-g.on[p])/1000:0);
+const eff=(g,p)=>({...st(g,p),toi:toiOf(g,p)});
+const act=s=>s.toi>0||s.g||s.a||s.sog||s.hit||s.pm||s.fow||s.fol||s.pim;
+const addT=(t,s)=>{K.forEach(k=>t[k]+=s[k]);t.gp++};
+const lbl=p=>(p.n!==''?'#'+esc(p.n)+' ':'')+esc(p.name);
+const sgn=n=>n>0?'+'+n:n;
+const cells=s=>`<td>${s.g}</td><td>${s.a}</td><td>${s.g+s.a}</td><td>${sgn(s.pm)}</td><td>${s.sog}</td><td>${s.hit}</td><td>${s.fow}-${s.fol}</td><td>${fmt(s.toi)}</td><td>${s.pim}</td>`;
+const HEAD='<th>G</th><th>A</th><th>P</th><th>+/−</th><th>SOG</th><th>Hit</th><th>FO</th><th>TOI</th><th>PIM</th>';
+const tbl=(f,rows,x='')=>`<div class="sc"><table><tr><th>${f}</th>${x}${HEAD}</tr>${rows}</table></div>`;
+const sel=(k,opts,v)=>`<select data-sel="${k}">${opts.map(o=>`<option value="${o[0]}" ${o[0]==v?'selected':''}>${o[1]}</option>`).join('')}</select>`;
+
+const LN=v=>['','F1','F2','F3','F4','D1','D2','D3','G'].map(o=>`<option value="${o}" ${o==(v||'')?'selected':''}>${o||'Line'}</option>`).join('');
+const rink=(dots,tap)=>`<svg class="rk" viewBox="0 0 100 85" ${tap?'data-rk="1"':''}><rect class="l" x="1" y="1" width="98" height="83" rx="14"/><line class="l" x1="1" y1="10" x2="99" y2="10"/><rect class="l" x="44" y="5" width="12" height="5"/><circle class="l" cx="22" cy="32" r="12"/><circle class="l" cx="78" cy="32" r="12"/><line class="l" x1="1" y1="72" x2="99" y2="72" style="stroke:var(--ac)"/>${dots.map(d=>`<circle class="${d.k=='g'?'g':'s'}" cx="${d.x}" cy="${d.y}" r="${d.k=='g'?2.6:2}"/>`).join('')}</svg>`;
+function rec(g,p,k,loc){g.ev=g.ev||[];st(g,p)[k]++;const e={id:uid(),per:g.per||1,k,p,str:g.str||'EV',oi:Object.keys(g.on)};if(loc){e.x=loc[0];e.y=loc[1]}if(k=='g'){e.on=e.oi.slice();e.on.forEach(q=>st(g,q).pm++)}g.ev.push(e);g.log.push({p,k,d:1,e:e.id})}
+function ga(g){g.ev=g.ev||[];const gk=(T(g.team).players.find(p=>g.on[p.id]&&(p.pos=='G'||p.line=='G'))||{}).id,e={id:uid(),per:g.per||1,k:'ga',str:g.str||'EV',on:Object.keys(g.on),gk};e.oi=e.on.slice();e.on.forEach(q=>st(g,q).pm--);if(gk)st(g,gk).ga++;g.ev.push(e);g.log.push({p:'',k:'ga',d:0,e:e.id})}
+function clearIce(g){const now=Date.now();T(g.team).players.forEach(p=>{if(g.on[p.id]&&!isG(p)){st(g,p.id).toi+=(now-g.on[p.id])/1000;delete g.on[p.id]}})}
+function setLine(g,l){const now=Date.now();T(g.team).players.filter(p=>(p.line||'')[0]==l[0]).forEach(p=>{const on=g.on[p.id];if(p.line==l){if(!on)g.on[p.id]=now}else if(on){st(g,p.id).toi+=(now-on)/1000;delete g.on[p.id]}})}
+const ctl=(g,t)=>{const ls=[...new Set(t.players.map(p=>p.line).filter(Boolean))].sort();return `<div class="chips">${['P1','P2','P3','OT'].map((v,i)=>`<button class="b ${(g.per||1)==i+1?'sel':''}" data-a="per" data-v="${i+1}">${v}</button>`).join('')}${['EV','PP','PK'].map(v=>`<button class="b ${(g.str||'EV')==v?'sel':''}" data-a="str" data-v="${v}">${v}</button>`).join('')}</div>${ls.length?`<div class="chips">${ls.map(l=>`<button class="b" data-a="line" data-l="${l}">${l}</button>`).join('')}</div>`:''}<div class="row" style="margin-bottom:6px"><button class="${g.loc?'sel':''}" data-a="loc">Shot location ${g.loc?'on':'off'}</button><button data-a="clearice">Line change</button><button class="no" data-a="ga">Goal against</button></div>`};
+const exb=()=>prb()+exb0();
+const exb0=()=>!LICENSE.pro()?upg('Export is a Pro feature.'):`<div class="row" style="margin-top:14px"><button data-a="dl" data-f="csv">Export CSV</button><button data-a="dl" data-f="pdf">Export PDF</button></div>${ui.msg?`<p class="mu">${ui.msg}</p>`:''}`;
+const gameExtra=(g,t)=>{const ev=g.ev||[],nm=id=>{const p=t.players.find(x=>x.id==id);return p?lbl(p):'?'},pr=n=>n>3?'OT':'P'+n;let r='';for(let i=1;i<=4;i++){const e=ev.filter(x=>x.per==i);if(e.length)r+=`<tr><td>${pr(i)}</td><td>${e.filter(x=>x.k=='g').length}</td><td>${e.filter(x=>x.k=='ga').length}</td><td>${e.filter(x=>x.k=='g'||x.k=='sog').length}</td></tr>`}return '<h2>By period</h2><div class="sc"><table><tr><th>Per</th><th>GF</th><th>GA</th><th>Shots</th></tr>'+(r||'<tr><td colspan="4">No data</td></tr>')+'</table></div><h2>Goals (who was on ice)</h2><ul class="ld">'+(ev.filter(x=>x.k=='g'||x.k=='ga').map(x=>`<li>${pr(x.per)} ${x.k=='g'?'GF '+nm(x.p):'GA'}: ${x.on.map(nm).join(', ')||'none tracked'}</li>`).join('')||'<li class="mu">None</li>')+'</ul><h2>Shot map</h2>'+rink(ev.filter(x=>x.x!=null))};
+const shotsFor=(gs,pid)=>{const d=gs.flatMap(g=>(g.ev||[]).filter(e=>e.p==pid&&e.x!=null));return '<h2>Shot map</h2>'+(d.length?rink(d):'<p class="mu">No located shots yet</p>')+'<p class="mu">Filled = goal, ring = shot on goal</p>'};
+function agg(t,gs){return t.players.map(p=>{const x=tot();gs.forEach(g=>{const s=eff(g,p.id);if(act(s))addT(x,s)});x.pt=x.g+x.a;x.fp=x.fow+x.fol?Math.round(100*x.fow/(x.fow+x.fol)):0;x.tg=x.gp?Math.round(x.toi/x.gp):0;x.sh=x.g+x.sog;x.sp=x.sh?Math.round(1000*x.g/x.sh)/10:0;x.hpg=x.gp?Math.round(10*x.hit/x.gp)/10:0;return {p,x}})}
+function leaders(t,gs){const A=agg(t,gs);return [['Points','pt'],['Goals','g'],['Assists','a'],['+/−','pm'],['SOG','sog'],['Hits','hit'],['FO % (min 5)','fp',v=>v+'%'],['TOI per game','tg',fmt],['PIM','pim'],['Shots (SOG + goals)','sh'],['Shooting % (min 5 shots)','sp',v=>v+'%'],['Hits per game','hpg'],['Faceoff wins','fow']].map(([n,k,f])=>`<div class="card"><b>${n}</b>${[...A].filter(r=>k=='fp'?r.x.fow+r.x.fol>=5:k=='sp'?r.x.g+r.x.sog>=5:r.x[k]).sort((a,b)=>b.x[k]-a.x[k]).slice(0,5).map((r,i)=>`<div class="row"><span>${i+1}. ${lbl(r.p)}</span><b>${f?f(r.x[k]):k=='pm'?sgn(r.x[k]):r.x[k]}</b></div>`).join('')||'<div class="mu">No data</div>'}</div>`).join('')}
+function exp(){const H=['G','A','P','+/-','SOG','Hit','FO','TOI','PIM'],pn=p=>(p.n!==''?'#'+p.n+' ':'')+p.name,R=(l,s,gp)=>[l,...(gp==null?[]:[gp]),s.g,s.a,s.g+s.a,sgn(s.pm),s.sog,s.hit,s.fow+'-'+s.fol,fmt(s.toi),s.pim];
+ if(ui.rep=='game'){const g=S.games.find(x=>x.id==ui.rg),t=T(g.team);return {name:`${t.name} vs ${g.opp||'Opp'} ${g.date}`,head:['Player',...H],rows:t.players.map(p=>R(pn(p),eff(g,p.id)))}}
+ const t=T(ui.rt),gs=S.games.filter(g=>g.team==t.id);
+ if(ui.rep=='player'){const p=t.players.find(x=>x.id==ui.rp);return {name:`${t.name} ${pn(p)} game log`,head:['Game',...H],rows:gs.filter(g=>act(eff(g,p.id))).map(g=>R(g.date+' '+(g.opp||'Opp'),eff(g,p.id)))}}
+ return {name:`${t.name} season totals`,head:['Player','GP',...H],rows:agg(t,gs).map(r=>R(pn(r.p),r.x,r.x.gp))}}
+function pdf(lines){const pages=[];for(let i=0;i<lines.length;i+=76)pages.push(lines.slice(i,i+76));const o=[];o[1]='<</Type/Catalog/Pages 2 0 R>>';o[2]=`<</Type/Pages/Kids[${pages.map((_,i)=>(4+i*2)+' 0 R').join(' ')}]/Count ${pages.length}>>`;o[3]='<</Type/Font/Subtype/Type1/BaseFont/Courier>>';pages.forEach((p,i)=>{const s='BT /F1 8 Tf 10 TL 28 810 Td '+p.map(l=>'('+l.replace(/[^\x20-\x7e]/g,'?').replace(/[\\()]/g,'\\$&')+') Tj T*').join(' ')+' ET';o[4+i*2]=`<</Type/Page/Parent 2 0 R/MediaBox[0 0 595 842]/Resources<</Font<</F1 3 0 R>>>>/Contents ${5+i*2} 0 R>>`;o[5+i*2]=`<</Length ${s.length}>>\nstream\n${s}\nendstream`});let out='%PDF-1.4\n';const off=[];for(let i=1;i<o.length;i++){off[i]=out.length;out+=`${i} 0 obj\n${o[i]}\nendobj\n`}const x=out.length;return out+`xref\n0 ${o.length}\n0000000000 65535 f \n`+off.slice(1).map(v=>String(v).padStart(10,'0')+' 00000 n \n').join('')+`trailer\n<</Size ${o.length}/Root 1 0 R>>\nstartxref\n${x}\n%%EOF`}
+async function dl(f){const x=exp(),b=x.name.replace(/[^\w]+/g,'-').toLowerCase();try{const d=DL;if(f=='csv')await d.save({filename:b+'.csv',data:[x.head,...x.rows].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(',')).join('\n')});else{const pad=r=>r.map((c,i)=>String(c).slice(0,i?7:22).padEnd(i?7:22)).join('');await d.save({filename:b+'.pdf',data:pdf([x.name,'',pad(x.head),...x.rows.map(pad)])})}if(ui.msg){ui.msg='';render()}}catch(e){if(e&&e.code=='declined')return;ui.msg='The file could not be saved. Check your download settings.';render()}}
+const LICENSE={pro:()=>{try{return localStorage.getItem('hk-pro:'+me)=='1'}catch(e){return false}},set:v=>{try{localStorage.setItem('hk-pro:'+me,v?'1':'0')}catch(e){}}};/* Android: replace pro() and the buy action with a Google Play Billing entitlement check */
+const upg=m=>`<div class="card"><b>Hockey Tracker Pro</b><p class="mu">${m} Pro unlocks unlimited teams and CSV/PDF export.</p><button class="pri" data-a="buy" style="width:100%">Unlock Pro (test mode)</button><p class="mu">Test mode: no payment is taken. On Android this button starts Google Play Billing.</p></div>`;
+const POS=v=>['','C','LW','RW','D','G'].map(o=>`<option value="${o}" ${o==(v||'')?'selected':''}>${o||'Pos'}</option>`).join('');
+function shrink(f,m,type,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const k=Math.min(1,m/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=Math.round(i.width*k);c.height=Math.round(i.height*k);c.getContext('2d').drawImage(i,0,0,c.width,c.height);cb(c.toDataURL(type,.8))};i.src=r.result};r.readAsDataURL(f)}
+const av=(p,c)=>p.img?`<img class="av ${c||''}" src="${p.img}" alt="">`:`<span class="av ${c||''}" style="display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:var(--mu)">${esc((p.name||'?')[0])}</span>`;
+const lg=t=>t.logo?`<img class="av" style="border-radius:8px;object-fit:contain" src="${t.logo}" alt="">`:'';
+/* AUTH: local accounts for the prototype. Swap hash/doAuth for Firebase Auth or Supabase to get real sign-in and sync. */
+const hash=async(pw,salt)=>{const enc=new TextEncoder(),k=await crypto.subtle.importKey('raw',enc.encode(pw),'PBKDF2',false,['deriveBits']),b=await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:100000,hash:'SHA-256'},k,256);return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')};
+async function doAuth(){const em=$('#em').value.trim().toLowerCase(),pw=$('#pw').value;ui.err='';try{if(!em.includes('@')||pw.length<6)throw 'Enter an email and a password of 6+ characters.';let acc={};try{acc=JSON.parse(localStorage.getItem('hk-acc')||'{}')}catch(x){}const first=!Object.keys(acc).length;if(ui.am=='up'){if(acc[em])throw 'That email already has an account.';const salt=uid()+uid();acc[em]={salt,h:await hash(pw,salt)};localStorage.setItem('hk-acc',JSON.stringify(acc))}else{const a=acc[em];if(!a||a.h!=await hash(pw,a.salt))throw 'Email or password is incorrect.'}me=em;KEY='hk:'+em;localStorage.setItem('hk-ses',em);if(first&&!localStorage.getItem(KEY)){const old=localStorage.getItem('hk');if(old)localStorage.setItem(KEY,old)}load();ui.tab='dash'}catch(x){ui.err=typeof x=='string'?x:'Sign-in is not available in this browser.'}render()}
+const authView=()=>`<h1>Hockey Tracker</h1><div class="card"><div class="seg"><button class="${ui.am!='up'?'on':''}" data-a="am" data-m="in">Sign in</button><button class="${ui.am=='up'?'on':''}" data-a="am" data-m="up">Create account</button></div><input id="em" type="email" placeholder="Email" autocomplete="email"><input id="pw" type="password" placeholder="Password (6+ characters)" autocomplete="${ui.am=='up'?'new-password':'current-password'}"><button class="pri" data-a="auth" style="width:100%">${ui.am=='up'?'Create account':'Sign in'}</button>${ui.err?`<p class="no">${ui.err}</p>`:''}<p class="mu">Your account and data are stored on this device only.</p><button data-a="priv" style="border:0;background:none;color:var(--ac);padding:4px 0">Privacy policy</button></div>`;
+function profile(){const [ti,pi]=ui.prof.split(':'),t=T(ti),p=t&&t.players.find(x=>x.id==pi);if(!p){ui.prof=null;return teams()}const gs=S.games.filter(g=>g.team==t.id),x=tot();let log='';gs.forEach(g=>{const s=eff(g,p.id);if(!act(s))return;addT(x,s);log+=`<tr><td>${g.date.slice(5)} ${esc(g.opp||'Opp')}</td>${cells(s)}</tr>`});
+ const ns=(p.notes||[]).map((n,i)=>{const k='n:'+t.id+':'+p.id+':'+i;return `<div class="row" style="align-items:flex-start;padding:6px 0"><div><div class="mu">${n.d}</div>${esc(n.t)}</div><button class="x" data-a="del" data-k="${k}">${ui.cd===k?'Sure?':'Delete'}</button></div>`}).reverse().join('');
+ return `<div class="top"><button data-a="back">‹ Back</button><span class="mu">${lg(t)} ${esc(t.name)}</span></div><div class="card row" style="justify-content:flex-start;gap:14px">${av(p,'big')}<div><h1 style="margin:0">${lbl(p)}</h1><div class="mu">${[p.pos,p.line].filter(Boolean).join(' · ')||'No position set'}</div><label class="lb" style="margin-top:8px">Change photo<input type="file" accept="image/*" hidden data-pimg="${t.id}:${p.id}"></label></div></div><h2>Season</h2>${tbl('Totals',`<tr class="tt"><td>${x.gp} GP</td>${cells(x)}</tr>`)}<h2>Coach comments</h2><div class="card"><textarea id="nn" rows="3" placeholder="Add a comment on this player"></textarea><button class="pri" data-a="addNote" style="width:100%;margin-top:6px">Save comment</button>${ns||'<p class="mu">No comments yet.</p>'}</div><h2>Game log</h2>${tbl('Game',log||'<tr><td colspan="10">No games yet</td></tr>')}${shotsFor(gs,p.id)}`}
+const MET=[['pt','Points'],['g','Goals'],['a','Assists'],['pm','+/−'],['sog','SOG'],['hit','Hits'],['pim','PIM'],['toi','TOI (min)']];
+const mv=(s,k)=>k=='pt'?s.g+s.a:k=='toi'?Math.round(s.toi/6)/10:s[k];
+const hbar=it=>{const m=Math.max(1,...it.map(x=>Math.abs(x.v)));return '<div class="card">'+it.map(x=>`<div class="bar"><span class="bl">${x.l}</span><span class="bt"><i style="width:${Math.abs(x.v)/m*100}%;${x.v<0?'background:var(--no)':''}"></i></span><b>${x.v}</b></div>`).join('')+'</div>'};
+const vbar=(t,v,lb)=>{if(!v.length)return `<div class="card"><b>${t}</b><p class="mu">No data yet.</p></div>`;const mx=Math.max(1,...v),mn=Math.min(0,...v),W=300,H=120,bw=Math.min(28,(W-30)/v.length*.7),x=i=>20+(i+.5)*(W-30)/v.length,y=n=>H-18-(n-mn)/(mx-mn)*(H-36);return `<div class="card"><b>${t}</b><svg viewBox="0 0 ${W} ${H}" style="width:100%"><line stroke="var(--ln)" x1="15" x2="${W-5}" y1="${y(0)}" y2="${y(0)}"/>${v.map((n,i)=>`<rect x="${x(i)-bw/2}" y="${Math.min(y(n),y(0))}" width="${bw}" height="${Math.max(1,Math.abs(y(n)-y(0)))}" rx="2" fill="${n<0?'var(--tx)':'var(--ac)'}"/><text x="${x(i)}" y="${n<0?y(n)+10:y(n)-3}" font-size="9" text-anchor="middle" fill="var(--tx)">${n}</text><text x="${x(i)}" y="${H-4}" font-size="8" text-anchor="middle" fill="var(--mu)">${v.length<=8||i%Math.ceil(v.length/8)==0?lb[i]:''}</text>`).join('')}</svg></div>`};
+const DL={save:async o=>{const m=o.filename.endsWith('.pdf')?'application/pdf':o.filename.endsWith('.json')?'application/json':'text/csv';const u=URL.createObjectURL(new Blob([o.data],{type:m})),a=document.createElement('a');a.href=u;a.download=o.filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}};
+const bkCard=()=>`<h2>Backup</h2><div class="card"><div class="row"><button data-a="bk">Download backup</button><label class="lb">Restore<input type="file" accept=".json,application/json" hidden data-restore="1"></label></div>${ui.pend?`<p>Replace your current data with this backup (${ui.pend.teams.length} teams, ${ui.pend.games.length} games)?</p><div class="row"><button data-a="rno">Cancel</button><button class="pri" data-a="rok">Replace</button></div>`:''}${ui.bk?`<p class="mu">${ui.bk}</p>`:''}<div class="row" style="margin-top:8px"><button class="x" data-a="clr">${ui.cd==='clr'?'Tap again to erase all data':'Clear all data'}</button></div><p class="mu">A backup holds this account's teams, players, photos, comments and games. Keep the file somewhere safe.</p><button data-a="priv" style="border:0;background:none;color:var(--ac);padding:4px 0">Privacy policy</button></div>`;
+async function backup(){try{const d=DL;await d.save({filename:'hockey-tracker-backup-'+today()+'.json',data:JSON.stringify({v:1,S})});ui.bk='Backup saved.'}catch(e){if(e&&e.code=='declined')return;ui.bk='The file could not be saved. Check your download settings.'}render()}
+const pnum=p=>p.n!==''&&!isNaN(+p.n)?+p.n:1e9;
+const rost=t=>[...t.players].sort((a,b)=>ui.rs=='a'?a.name.localeCompare(b.name)||pnum(a)-pnum(b):pnum(a)-pnum(b)||a.name.localeCompare(b.name));
+const sortBar=()=>S.teams.length?`<div class="seg"><button class="${ui.rs!='a'?'on':''}" data-a="rs" data-v="n">Sort by number</button><button class="${ui.rs=='a'?'on':''}" data-a="rs" data-v="a">Sort by name</button></div>`:'';
+function dash(){
+ let h='<h1>Dashboard</h1>';
+ if(!S.teams.length)return h+'<div class="card">Add a team and players in the Teams tab to see your dashboard.</div>';
+ if(!T(ui.dt))ui.dt=S.teams[0].id;
+ const t=T(ui.dt),gs=S.games.filter(g=>g.team==t.id);
+ h+=sel('dt',S.teams.map(x=>[x.id,esc(x.name)]),t.id);
+ const A=agg(t,gs),sum=k=>A.reduce((n,r)=>n+r.x[k],0),fo=sum('fow')+sum('fol');
+ const stat=(l,v)=>`<div class="card" style="margin:0;text-align:center;padding:10px"><div style="font-size:24px;font-weight:700">${v}</div><div class="mu">${l}</div></div>`;
+ h+=`<div class="tiles">${stat('Games',gs.length)}${stat('Goals',sum('g'))}${stat('Assists',sum('a'))}${stat('Shots on goal',sum('sog'))}${stat('Hits',sum('hit'))}${stat('Penalty min',sum('pim'))}${stat('Faceoff %',fo?Math.round(100*sum('fow')/fo)+'%':'\u2014')}${stat('Players',t.players.length)}</div>`;
+ const top=(l,k,f)=>{const r=[...A].sort((a,b)=>b.x[k]-a.x[k])[0];return r&&r.x[k]?`<div class="row" style="padding:3px 0"><span class="mu">${l}</span><span>${lbl(r.p)} <b>${f?f(r.x[k]):r.x[k]}</b></span></div>`:''};
+ const tp=top('Points','pt')+top('Goals','g')+top('Assists','a')+top('+/\u2212','pm',sgn)+top('Hits','hit')+top('SOG','sog');
+ h+='<h2>Top performers</h2><div class="card">'+(tp||'<span class="mu">Track a game to see leaders.</span>')+'</div>';
+ const gl=gs.map(g=>g.date.slice(5)),sm=f=>gs.map(g=>t.players.reduce((n,p)=>n+st(g,p.id)[f],0));
+ h+='<h2>Points by player</h2>'+hbar([...A].sort((a,b)=>b.x.pt-a.x.pt).slice(0,8).map(r=>({l:lbl(r.p),v:r.x.pt})))+'<h2>Per game</h2>'+vbar('Goals per game',sm('g'),gl)+vbar('Shots on goal per game',sm('sog'),gl);
+ h+='<h2>Recent games</h2>'+([...gs].reverse().slice(0,3).map(g=>`<div class="card row"><div><b>vs ${esc(g.opp||'Opponent')}</b><div class="mu">${g.date}${g.done?' \u00b7 final':' \u00b7 in progress'}</div></div><button data-a="open" data-g="${g.id}">Open</button></div>`).join('')||'<p class="mu">No games yet.</p>');
+ return h}
+const OWNER='[Your name or company]',MAIL='[your email address]',EFF='[effective date]';
+const privacy=()=>`<div class="top"><button data-a="back">\u2039 Back</button></div><h1>Privacy Policy</h1><p class="mu">Effective ${EFF}. Published by ${OWNER}. Contact: ${MAIL}</p>
+<h2>What this app does</h2><p>Hockey Tracker lets coaches and team staff record player and team statistics for hockey games and view reports.</p>
+<h2>Information you enter</h2><p>You add this information yourself: your account email and password; team names and logos; player names, jersey numbers, positions, lines and photos; coach comments about players; and game statistics such as goals, assists, shots, hits, faceoffs, time on ice and penalties.</p>
+<h2>Where your information is stored</h2><p>This information is stored on your own device, in the app\u2019s local storage. We do not receive it and we do not keep copies on our servers. Your password is stored on your device only as a salted, hashed value. If you clear the app\u2019s data, uninstall the app or lose the device, the information is deleted and we cannot recover it. Use the backup option to keep your own copy. If you choose to connect OneDrive, a backup copy is saved in your own Microsoft OneDrive account under Microsoft’s terms and privacy policy. We do not receive it.</p>
+<h2>What we do not do</h2><p>We do not sell or share your information, show ads, or use analytics or tracking tools in the app.</p>
+<h2>Children and player information</h2><p>The app is for adults such as coaches, managers and parents who run a team. Teams often include players under 18. Only enter information about a player, including a photo, if you have permission from the player or, for a minor, from a parent or guardian. We do not knowingly collect personal information directly from children under 13, and children should not create accounts.</p>
+<h2>Payments</h2><p>Paid features, if offered, are purchased through Google Play. Google processes payments under its own terms and privacy policy. We do not see or store your payment card details.</p>
+<h2>Your choices</h2><p>You can edit or delete any team, player, comment or game in the app, download a backup file, restore from a backup, or erase everything with Clear all data. Backup files are not encrypted and contain photos and comments, so keep them private.</p>
+<h2>Security</h2><p>Your data is protected by your device\u2019s own security. Use a screen lock and keep your device up to date. No method of storing data is completely secure.</p>
+<h2>Changes</h2><p>If we change this policy, for example by adding cloud accounts or syncing, we will update this page and the effective date before the change takes effect.</p>
+<h2>Contact</h2><p>${OWNER}, ${MAIL}</p>`;
+const MS_CLIENT_ID='',MS_SCOPE='Files.ReadWrite.AppFolder offline_access',MS_AUTH='https://login.microsoftonline.com/common/oauth2/v2.0',MS_REDIR=location.origin+location.pathname;
+const msGet=()=>{try{return JSON.parse(localStorage.getItem('hk-ms:'+me)||'null')}catch(e){return null}};
+const MS_FILE=()=>'hockey-tracker-'+String(me).replace(/[^\w.-]/g,'_')+'.json';
+async function msLogin(){const rnd=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(b=>'abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~'[b%66]).join(''),v=rnd(64),st=rnd(16),h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)),c=btoa(String.fromCharCode(...new Uint8Array(h))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');sessionStorage.setItem('ms-v',JSON.stringify({v,s:st}));location.href=MS_AUTH+'/authorize?'+new URLSearchParams({client_id:MS_CLIENT_ID,response_type:'code',redirect_uri:MS_REDIR,response_mode:'query',scope:MS_SCOPE,code_challenge:c,code_challenge_method:'S256',state:st})}
+async function msTok(p){const r=await fetch(MS_AUTH+'/token',{method:'POST',body:new URLSearchParams({client_id:MS_CLIENT_ID,scope:MS_SCOPE,redirect_uri:MS_REDIR,...p})}),j=await r.json();if(!j.access_token)throw 0;localStorage.setItem('hk-ms:'+me,JSON.stringify({at:j.access_token,rt:j.refresh_token||(msGet()||{}).rt,exp:Date.now()+j.expires_in*1000}));return j.access_token}
+async function msAt(){const k=msGet();if(!k)throw 0;return k.exp>Date.now()+6e4?k.at:msTok({grant_type:'refresh_token',refresh_token:k.rt})}
+async function msReturn(){const u=new URL(location.href),code=u.searchParams.get('code'),stt=u.searchParams.get('state');if(!code&&!u.searchParams.get('error'))return;history.replaceState({},'',u.origin+u.pathname);ui.tab='games';if(!code){ui.od='OneDrive sign-in was cancelled.';return}const v=JSON.parse(sessionStorage.getItem('ms-v')||'{}');if(!me||stt!=v.s){ui.od='OneDrive sign-in could not be completed. Please try again.';return}try{await msTok({grant_type:'authorization_code',code,code_verifier:v.v});ui.od='OneDrive connected.'}catch(e){ui.od='OneDrive sign-in failed. Please try again.'}}
+async function msSave(){const at=await msAt(),body=new TextEncoder().encode(JSON.stringify({v:1,S})),r=await fetch('https://graph.microsoft.com/v1.0/me/drive/special/approot:/'+MS_FILE()+':/createUploadSession',{method:'POST',headers:{Authorization:'Bearer '+at,'Content-Type':'application/json'},body:JSON.stringify({item:{'@microsoft.graph.conflictBehavior':'replace'}})}),j=await r.json();if(!j.uploadUrl)throw 0;const u=await fetch(j.uploadUrl,{method:'PUT',headers:{'Content-Range':'bytes 0-'+(body.length-1)+'/'+body.length},body});if(!u.ok)throw 0;localStorage.setItem('hk-ms-last:'+me,Date.now())}
+async function msLoad(){const at=await msAt(),r=await fetch('https://graph.microsoft.com/v1.0/me/drive/special/approot:/'+MS_FILE()+':/content',{headers:{Authorization:'Bearer '+at}});if(!r.ok)throw r.status;const o=await r.json();if(!o||!o.S||!Array.isArray(o.S.teams)||!Array.isArray(o.S.games))throw 0;ui.pend=o.S}
+async function odDo(f,ok){ui.od='Working\u2026';render();try{await f();ui.od=ok}catch(e){ui.od=e===404?'No OneDrive backup found yet. Save one first.':'The OneDrive request failed. Try again or reconnect.'}render()}
+const fdt=ms=>{try{return ms?new Date(+ms).toLocaleString([],{dateStyle:'medium',timeStyle:'short'}):'unknown'}catch(e){return 'unknown'}};
+const odCard=()=>{const k=MS_CLIENT_ID?msGet():null,last=localStorage.getItem('hk-ms-last:'+me);return `<h2>OneDrive</h2><div class="card">${!MS_CLIENT_ID?'<p class="mu">OneDrive saving is not set up yet. The site owner needs to add a Microsoft app ID (see the setup notes).</p>':k?`<div class="row"><button data-a="ods">Save to OneDrive</button><button data-a="odl">Restore from OneDrive</button></div><p class="mu">${last?'Last saved '+fdt(last)+'. ':''}Backups go to the Apps folder in your OneDrive and are saved again when you tap End game.</p><button class="x" data-a="odx">Disconnect OneDrive</button>`:'<button class="pri" data-a="odc" style="width:100%">Connect OneDrive</button><p class="mu">Saves a backup copy of your data in your own OneDrive.</p>'}${ui.od?`<p class="mu">${ui.od}</p>`:''}</div>`};
+const plg=t=>t.logo?`<img src="${t.logo}" alt="" style="height:52px;max-width:90px;object-fit:contain">`:'';
+const sheet=(t,head,body,img)=>`<table class="sh"><thead><tr><td><div class="ph">${plg(t)}<div><div style="font-size:20px;font-weight:700">${esc(t.name)}</div>${head}</div><div style="margin-left:auto">${img||''}</div></div></td></tr></thead><tbody><tr><td>${body}</td></tr></tbody><tfoot><tr><td><span class="onlyscr">Last modified: ${fdt(S.mod)}</span></td></tr></tfoot></table>`;
+const phead=p=>`<div style="font-size:18px;font-weight:700">${p.n!==''?'#'+esc(p.n)+' ':''}${esc(p.name)}</div><div class="mu">${[p.pos,p.line].filter(Boolean).join(' \u00b7 ')||'Player report'} \u00b7 Season report</div>`;
+function pTeam(t,gs){const T0=tot();const rows=rost(t).map(p=>{const x=tot();gs.forEach(g=>{const s=eff(g,p.id);if(act(s))addT(x,s)});K.forEach(k=>T0[k]+=x[k]);return `<tr><td>${lbl(p)}</td><td>${x.gp}</td>${cells(x)}</tr>`}).join('')+`<tr class="tt"><td>Team</td><td>${gs.length}</td>${cells(T0)}</tr>`;return tbl('Player',rows,'<th>GP</th>')}
+function pGame(g,t){const rows=rost(t).map(p=>`<tr><td>${lbl(p)}</td>${cells(eff(g,p.id))}</tr>`).join('');const pl=t.players.flatMap(p=>st(g,p.id).pens.map(x=>`<li>${lbl(p)}: ${x.min} min, ${esc(x.r)}</li>`));const gk=t.players.filter(p=>{const s=st(g,p.id);return s.sv||s.ga}).map(p=>{const s=st(g,p.id),n=s.sv+s.ga;return `<li>${lbl(p)}: ${s.sv} saves, ${s.ga} goals against${n?', '+(s.sv/n).toFixed(3).replace(/^0/,'')+' SV%':''}</li>`});return tbl('Player',rows)+(gk.length?'<h2>Goaltending</h2><ul class="ld">'+gk.join('')+'</ul>':'')+gameExtra(g,t)+'<h2>Penalties</h2>'+(pl.length?'<ul class="ld">'+pl.join('')+'</ul>':'<p class="mu">None</p>')}
+function pPlayer(t,p,gs,notes){const x=tot();let log='',pens='';const gk=isG(p)||gs.some(g=>{const s=st(g,p.id);return s.sv||s.ga});
+ gs.forEach(g=>{const s=eff(g,p.id);if(!act(s)&&!s.sv&&!s.ga)return;addT(x,s);x.sv+=s.sv;x.ga+=s.ga;log+=`<tr><td>${g.date} ${esc(g.opp||'Opp')}</td>${cells(s)}${gk?`<td>${s.sv}</td><td>${s.ga}</td>`:''}</tr>`;s.pens.forEach(q=>pens+=`<tr><td>${g.date}</td><td>${esc(g.opp||'Opp')}</td><td>${q.min} min</td><td>${esc(q.r)}</td></tr>`)});
+ const gp=x.gp,pg=v=>gp?(v/gp).toFixed(1):'\u2014',fo=x.fow+x.fol,np=gs.reduce((n,g)=>n+st(g,p.id).pens.length,0),R=(c,l,v,q)=>`<tr><td>${c}</td><td>${l}</td><td>${v}</td><td>${q===undefined?'':q}</td></tr>`;
+ const cat=R('Scoring','Goals',x.g,pg(x.g))+R('','Assists',x.a,pg(x.a))+R('','Points',x.g+x.a,pg(x.g+x.a))+R('','Shots on goal',x.sog,pg(x.sog))+R('Plus/minus','+/\u2212',sgn(x.pm),pg(x.pm))+R('Physical','Hits',x.hit,pg(x.hit))+R('Faceoffs','Won',x.fow)+R('','Lost',x.fol)+R('','Win %',fo?Math.round(100*x.fow/fo)+'%':'\u2014')+R('Ice time','Total / per game',fmt(x.toi),gp?fmt(x.toi/gp):'\u2014')+R('Penalties','Penalties taken',np,pg(np))+R('','Minutes (PIM)',x.pim,pg(x.pim))+(gk?R('Goaltending','Saves',x.sv,pg(x.sv))+R('','Goals against',x.ga,pg(x.ga))+R('','Save %',x.sv+x.ga?(x.sv/(x.sv+x.ga)).toFixed(3).replace(/^0/,''):'\u2014'):'');
+ const sm=shotsFor(gs,p.id),nt=notes&&(p.notes||[]).length?'<h2>Coach comments</h2>'+p.notes.map(n=>`<p><span class="mu">${n.d}</span> ${esc(n.t)}</p>`).join(''):'';
+ return `<h2>Season by category (${gp} game${gp==1?'':'s'})</h2><div class="sc"><table><tr><th>Category</th><th>Stat</th><th>Total</th><th>Per game</th></tr>${cat}</table></div><h2>Game by game</h2><div class="sc"><table><tr><th>Game</th>${HEAD}${gk?'<th>SV</th><th>GA</th>':''}</tr>${log||'<tr><td colspan="12">No games yet</td></tr>'}</table></div>${pens?`<h2>Penalties</h2><div class="sc"><table><tr><th>Date</th><th>Opponent</th><th>Time</th><th>Reason</th></tr>${pens}</table></div>`:''}${sm.includes('<svg')?sm:''}${nt}`}
+function printView(){const q=ui.pr,t=T(q.t||(S.games.find(x=>x.id==q.g)||{}).team);if(!t){ui.pr=null;return games()}
+ const gs=S.games.filter(g=>g.team==t.id),nt=ui.prc;let pages='';
+ if(q.k=='team')pages=sheet(t,'<div class="mu">Team report \u00b7 season totals</div>',pTeam(t,gs));
+ else if(q.k=='leaders')pages=sheet(t,'<div class="mu">Leaderboards</div>',leaders(t,gs));
+ else if(q.k=='game'){const g=S.games.find(x=>x.id==q.g);pages=sheet(t,`<div class="mu">Game report \u00b7 vs ${esc(g.opp||'Opponent')} \u00b7 ${g.date}</div>`,pGame(g,t))}
+ else if(q.k=='player'){const p=t.players.find(x=>x.id==q.p);pages=p?sheet(t,phead(p),pPlayer(t,p,gs,nt),p.img?av(p):''):'<p>No player selected.</p>'}
+ else pages=t.players.length?rost(t).map(p=>sheet(t,phead(p),pPlayer(t,p,gs,nt),p.img?av(p):'')).join(''):'<p>No players on this team.</p>';
+ return `<div class="noprint row" style="margin-bottom:8px"><button data-a="back">\u2039 Back</button><button class="pri" data-a="doprint">Print</button></div>${q.k=='player'||q.k=='all'?`<div class="noprint" style="margin-bottom:8px"><label><input type="checkbox" data-a="prc" ${nt?'checked':''}>Include coach comments</label></div>`:''}<p class="mu noprint">In the print dialog, choose a printer or Save as PDF. Each player prints on a separate page.</p><div class="paper">${pages}<div class="pf">Last modified: ${fdt(S.mod)}</div></div>`}
+const prb=()=>`<div class="row" style="margin-top:14px"><button data-a="print">Print report</button>${ui.rep!='game'?'<button data-a="printall">Print all player reports</button>':''}</div>`;
+const pc1=v=>v==null?'\u2014':(v*100).toFixed(1)+'%';
+const sv3=v=>v==null?'\u2014':v.toFixed(3).replace(/^0/,'');
+const tile=(l,v)=>`<div class="card" style="margin:0;text-align:center;padding:10px"><div style="font-size:22px;font-weight:700">${v}</div><div class="mu">${l}</div></div>`;
+const tr=(...c)=>'<tr>'+c.map(x=>`<td>${x}</td>`).join('')+'</tr>';
+const tb=(hs,rows)=>`<div class="sc"><table><tr>${hs.map(x=>`<th>${x}</th>`).join('')}</tr>${rows}</table></div>`;
+function tstat(g,t){const o={g:0,sog:0,sv:0,ga:0,pim:0,fow:0,fol:0,hit:0};t.players.forEach(p=>{const s=st(g,p.id);for(const k in o)o[k]+=s[k]});o.sf=o.g+o.sog;o.gaa=Math.max(o.ga,(g.ev||[]).filter(e=>e.k=='ga').length);return o}
+function combos(t,gs){const sk=new Set(t.players.filter(p=>!isG(p)).map(p=>p.id)),nm=id=>{const p=t.players.find(x=>x.id==id);return p?(p.n!==''?'#'+esc(p.n):esc(p.name)):'?'},P={},U={};
+ const add=(M,key,e)=>{const r=M[key]||(M[key]={gf:0,ga:0,sf:0,sa:0,n:0});r.n++;if(e.k=='g'){r.gf++;r.sf++}else if(e.k=='ga'){r.ga++;r.sa++}else if(e.k=='sog')r.sf++;else if(e.k=='sv')r.sa++};
+ gs.forEach(g=>(g.ev||[]).forEach(e=>{const ids=(e.oi||e.on||[]).filter(i=>sk.has(i)).sort();for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)add(P,ids[i]+','+ids[j],e);if(ids.length>=2)add(U,ids.join(','),e)}));
+ const rank=(M,n)=>Object.entries(M).map(([k,r])=>({k,...r,net:r.gf-r.ga,sd:r.sf-r.sa})).filter(r=>r.n>=3).sort((a,b)=>b.net-a.net||b.sd-a.sd||b.n-a.n).slice(0,n);
+ const rows=L=>L.map(r=>tr(r.k.split(',').map(nm).join(' + '),r.gf,r.ga,r.sf,r.sa,sgn(r.net),sgn(r.sd))).join('');
+ const hd=['Players','GF','GA','SF','SA','Goal +/\u2212','Shot diff'],pr=rank(P,8),un=rank(U,5);
+ if(!pr.length)return '<div class="card"><p class="mu">Not enough on-ice data yet. Track a few games with players on the ice and tap Goal, SOG, Save and Goal against so the app knows who was out there.</p></div>';
+ const b=pr[0];
+ return `<div class="card"><p><b>Best pair so far: ${b.k.split(',').map(nm).join(' + ')}</b> (${b.gf} goals for, ${b.ga} against, shot difference ${sgn(b.sd)} while together).</p></div><h2>Best pairs</h2>${tb(hd,rows(pr))}${un.length?`<h2>Best skater groups</h2>${tb(hd,rows(un))}`:''}<p class="mu">Ranked by goals for minus against, then shots for minus against. Only groups with at least 3 recorded events together are shown. Ice time together is not tracked, so small samples can mislead. Goalies are left out.</p>`}
+function insights(t,gs){
+ if(!gs.length)return '<div class="card">Track a game to see insights.</div>';
+ const per=gs.map(g=>({g,o:tstat(g,t)})),sum=k=>per.reduce((n,r)=>n+r.o[k],0),GF=sum('g'),SF=sum('sf'),SV=sum('sv'),GA=sum('gaa'),SA=SV+GA,FOW=sum('fow'),FOL=sum('fol'),fo=FOW+FOL,evs=gs.flatMap(g=>g.ev||[]),A=agg(t,gs),pr=n=>n>3?'OT':'P'+n;
+ let h='<p class="mu">Goals count as shots. Shooting % = our goals \u00f7 our shots. Save % = saves \u00f7 shots against.</p>';
+ h+=`<div class="tiles">${tile('Shooting %',pc1(SF?GF/SF:null))}${tile('Save %',sv3(SA?SV/SA:null))}${tile('Shots for',SF)}${tile('Shots against',SA)}${tile('Goals for',GF)}${tile('Goals against',GA)}${tile('Faceoff win %',pc1(fo?FOW/fo:null))}${tile('Faceoff loss %',pc1(fo?FOL/fo:null))}</div>`;
+ t.players.filter(p=>isG(p)||gs.some(g=>{const s=st(g,p.id);return s.sv||s.ga})).forEach(p=>{
+  const T0={sa:0,sv:0,ga:0,sf:0,gf:0,k:0};let rows='';
+  gs.forEach(g=>{const s=st(g,p.id);if(!(s.sv||s.ga||toiOf(g,p.id)>0))return;const ev=g.ev||[],on=e=>(e.oi||e.on||[]).includes(p.id),has=ev.length>0,sf=ev.filter(e=>(e.k=='g'||e.k=='sog')&&on(e)).length,gf=ev.filter(e=>e.k=='g'&&on(e)).length,sa=s.sv+s.ga;T0.sa+=sa;T0.sv+=s.sv;T0.ga+=s.ga;if(has){T0.sf+=sf;T0.gf+=gf;T0.k++}rows+=tr(g.date.slice(5)+' '+esc(g.opp||'Opp'),sa,s.sv,s.ga,sv3(sa?s.sv/sa:null),has?sf:'\u2014',has?gf:'\u2014')});
+  rows+=`<tr class="tt">${'<td>Season</td>'+[T0.sa,T0.sv,T0.ga,sv3(T0.sa?T0.sv/T0.sa:null),T0.k?T0.sf:'\u2014',T0.k?T0.gf:'\u2014'].map(x=>`<td>${x}</td>`).join('')}</tr>`;
+  h+=`<h2>Goalie: ${lbl(p)}</h2><div class="tiles">${tile('Goals for (on ice)',T0.k?T0.gf:'\u2014')}${tile('Goals against',T0.ga)}${tile('Shots for (on ice)',T0.k?T0.sf:'\u2014')}${tile('Shots against',T0.sa)}${tile('Saves',T0.sv)}${tile('Save %',sv3(T0.sa?T0.sv/T0.sa:null))}</div>`+tb(['Game','SA','Saves','GA','SV%','SF','GF'],rows)+'<p class="mu">SA = shots against, SF and GF = our shots and goals while this goalie was on the ice (games tracked with on-ice recording).</p>'});
+ let pw='';for(let i=1;i<=4;i++){const e=evs.filter(x=>x.per==i);if(e.length)pw+=tr(pr(i),e.filter(x=>x.k=='g').length,e.filter(x=>x.k=='ga').length,e.filter(x=>x.k=='g'||x.k=='sog').length,e.filter(x=>x.k=='sv'||x.k=='ga').length)}
+ h+='<h2>Scoring by period</h2>'+(pw?tb(['Period','GF','GA','SF','SA'],pw):'<p class="mu">No period data yet.</p>');
+ const stR=[['Power play (PP)','PP'],['Penalty kill (PK)','PK'],['Even strength (EV)','EV']].map(([l,k])=>{const e=evs.filter(x=>(x.str||'EV')==k),f=e.filter(x=>x.k=='g').length,a=e.filter(x=>x.k=='ga').length;return tr(l,f,a,sgn(f-a))}).join('');
+ h+='<h2>Special teams</h2>'+tb(['Situation','Goals for','Goals against','Net'],stR)+'<p class="mu">Set EV, PP or PK on the game screen so goals are filed under the right situation. PP = we have the extra player, PK = we are short.</p>';
+ const fr=A.filter(r=>r.x.fow+r.x.fol>0).sort((a,b)=>b.x.fow/(b.x.fow+b.x.fol)-a.x.fow/(a.x.fow+a.x.fol)).map(r=>{const n=r.x.fow+r.x.fol;return tr(lbl(r.p),r.x.fow,r.x.fol,pc1(r.x.fow/n),pc1(r.x.fol/n))}).join('');
+ h+='<h2>Faceoffs</h2>'+(fr?tb(['Player','Won','Lost','Win %','Loss %'],fr):'<p class="mu">No faceoffs recorded yet.</p>');
+ const lg6=gs.slice(-6),ht=A.filter(r=>r.x.hit>0).sort((a,b)=>b.x.hit-a.x.hit).slice(0,8);
+ h+='<h2>Hit leaders</h2>'+(ht.length?hbar(ht.map(r=>({l:lbl(r.p),v:r.x.hit})))+tb(['Player',...lg6.map(g=>g.date.slice(5)),'Total','Per game'],ht.map(r=>tr(lbl(r.p),...lg6.map(g=>st(g,r.p.id).hit),r.x.hit,r.x.hpg)).join('')):'<p class="mu">No hits recorded yet.</p>');
+ const m={};per.forEach(({g,o})=>{const k=(g.opp||'Unknown').trim().toLowerCase(),r=m[k]||(m[k]={n:g.opp||'Unknown',gp:0,w:0,l:0,t:0,gf:0,ga:0,sf:0,sa:0,pim:0,fw:0,fl:0});r.gp++;r.gf+=o.g;r.ga+=o.gaa;r.sf+=o.sf;r.sa+=o.sv+o.gaa;r.pim+=o.pim;r.fw+=o.fow;r.fl+=o.fol;if(o.g>o.gaa)r.w++;else if(o.g<o.gaa)r.l++;else r.t++});
+ h+='<h2>By opponent</h2>'+tb(['Opponent','GP','W-L-T','GF','GA','Sh %','Sv %','FO %','PIM'],Object.values(m).sort((a,b)=>b.gp-a.gp||a.n.localeCompare(b.n)).map(r=>tr(esc(r.n),r.gp,r.w+'-'+r.l+'-'+r.t,r.gf,r.ga,pc1(r.sf?r.gf/r.sf:null),sv3(r.sa?(r.sa-r.ga)/r.sa:null),pc1(r.fw+r.fl?r.fw/(r.fw+r.fl):null),r.pim)).join(''))+'<p class="mu">Results come from the goals recorded in each game.</p>';
+ h+='<h2>Line combinations</h2><button class="pri" data-a="an" style="width:100%">'+(ui.an?'Hide analysis':'Analyze best combinations')+'</button>'+(ui.an?combos(t,gs):'');
+ return h}
+function games(){
+ let h=`<div class="row"><h1>Games</h1><span class="mu">${esc(me)}${LICENSE.pro()?' · Pro':''} <button data-a="out">Sign out</button></span></div>`;
+ if(!S.teams.length)return h+'<div class="card">Add a team and its players first in the Teams tab.</div>';
+ h+=`<div class="card"><b>New game</b><select id="ng-t">${S.teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select><input id="ng-o" placeholder="Opponent"><input id="ng-d" type="date" value="${today()}"><button class="pri" data-a="newGame" style="width:100%">Start tracking</button></div>`;
+ h+=[...S.games].reverse().map(g=>{const k='g:'+g.id;return `<div class="card row"><div><b>${esc(T(g.team).name)} vs ${esc(g.opp||'Opponent')}</b><div class="mu">${g.date}${g.done?' · final':' · in progress'}</div></div><div><button data-a="open" data-g="${g.id}">Open</button> <button class="x" data-a="del" data-k="${k}">${ui.cd===k?'Sure?':'Delete'}</button></div></div>`}).join('')||'<p class="mu">No games yet.</p>';h+=bkCard()+odCard();
+ return h;
+}
+function teams(){
+ let h='<h1>Teams</h1>'+(LICENSE.pro()?'<p class="mu">Pro active (test mode) <button data-a="unbuy">Reset to Free</button></p>':'')+(!LICENSE.pro()&&S.teams.length>=1?upg('The free plan includes 1 team.'):'<div class="card"><b>Add team</b><input id="nt" placeholder="Team name"><button class="pri" data-a="addTeam" style="width:100%">Add team</button></div>')+sortBar();
+ return h+S.teams.map(t=>{const tk='t:'+t.id;return `<div class="card"><div class="row"><span>${lg(t)} <b>${esc(t.name)}</b> <label class="lb" style="padding:6px 8px">Logo<input type="file" accept="image/*" hidden data-logo="${t.id}"></label></span><button class="x" data-a="del" data-k="${tk}">${ui.cd===tk?'Sure?':'Delete team'}</button></div>${rost(t).map(p=>{const k='p:'+t.id+':'+p.id;return `<div class="row" style="padding:4px 0"><span>${av(p)} <button style="color:var(--tx);border:0;background:none;padding:6px 4px;font-weight:600" data-a="prof" data-k="${t.id}:${p.id}">${lbl(p)}</button></span><span><select class="ln" data-pos="${t.id}:${p.id}">${POS(p.pos)}</select><select class="ln" data-ln="${t.id}:${p.id}">${LN(p.line)}</select><button class="x" data-a="del" data-k="${k}">${ui.cd===k?'Sure?':'Remove'}</button></span></div>`}).join('')}<div class="add"><input id="pn-${t.id}" type="number" inputmode="numeric" placeholder="#"><input id="pm-${t.id}" placeholder="Player name"><select class="ln" id="pp-${t.id}">${POS('')}</select><button class="pri" data-a="addP" data-t="${t.id}">Add</button></div></div>`}).join('');
+}
+const NAMES={g:'Goal',a:'Assist',sog:'SOG',hit:'Hit',fow:'FO W',fol:'FO L',pen:'Penalty',ga:'Goal against',sv:'Save'};
+function lastTxt(g){const l=g.log[g.log.length-1],p=T(g.team).players.find(x=>x.id==l.p);return (p?(p.n!==''?'#'+esc(p.n):esc(p.name)):'')+' '+(l.k=='pm'?(l.d>0?'+1':'−1'):NAMES[l.k])}
+const isG=p=>p.pos=='G'||p.line=='G';
+function cards(g,t){
+ const num=p=>p.n!==''&&!isNaN(+p.n)?+p.n:1e9,ord=(a,b)=>num(a)-num(b)||a.name.localeCompare(b.name),on=t.players.filter(p=>g.on[p.id]).sort(ord),off=t.players.filter(p=>!g.on[p.id]).sort(ord);
+ const B=(p,k,d,l,c='')=>`<button class="b ${c}" data-a="stat" data-p="${p.id}" data-k="${k}" data-d="${d}">${l}</button>`;
+ const head=p=>`<div class="th"><b>${p.n!==''?'#'+esc(p.n)+' ':''}${esc(p.name)}</b><button class="ice on" data-a="ice" data-p="${p.id}"><span data-toi="${p.id}">${fmt(toiOf(g,p.id))}</span></button></div>`;
+ const sk=p=>{const s=st(g,p.id);return `<div class="card tl">${head(p)}<div class="g3">${B(p,'g',1,'G '+s.g)}${B(p,'a',1,'A '+s.a)}${B(p,'sog',1,'SOG '+s.sog)}${B(p,'hit',1,'Hit '+s.hit)}${B(p,'fow',1,'FOW '+s.fow)}${B(p,'fol',1,'FOL '+s.fol)}${B(p,'pm',1,'+1','ok')}${B(p,'pm',-1,'\u22121','no')}<button class="b" data-a="pen" data-p="${p.id}">Pen</button></div><div class="mu">${p.pos||''} +/\u2212 ${sgn(s.pm)} \u00b7 PIM ${s.pim}</div></div>`};
+ const big='font-size:20px;font-weight:700;line-height:1.1';
+ const gk=p=>{const s=st(g,p.id),n=s.sv+s.ga,pc=n?(s.sv/n).toFixed(3).replace(/^0/,''):'\u2014';return `<div class="card tl">${head(p)}<div class="row" style="margin:6px 0;text-align:center"><div><div style="${big}">${s.sv}</div><div class="mu">Saves</div></div><div><div style="${big}">${s.ga}</div><div class="mu">GA</div></div><div><div style="${big}">${pc}</div><div class="mu">SV%</div></div></div><div class="g3">${B(p,'sv',1,'Save','ok')}<button class="b no" data-a="ga">GA</button><button class="b" data-a="pen" data-p="${p.id}">Pen</button></div><div class="mu">G \u00b7 PIM ${s.pim}</div></div>`};
+ const bench=off.length?`<div class="mu" style="margin:8px 0 4px">Bench: tap a number to put on ice</div><div class="bn">${off.map(p=>`<button class="b" data-a="ice" data-p="${p.id}"><div class="bnn">${p.n!==''?'#'+esc(p.n):esc(p.name)}</div><div class="mu">${p.n!==''?esc(p.name):''}${p.pos?' \u00b7 '+p.pos:''}</div></button>`).join('')}</div>`:'';
+ return `<div class="mu" style="margin:6px 0 4px">On ice (${on.length})</div>`+(on.length?`<div class="two">${on.map(p=>isG(p)?gk(p):sk(p)).join('')}</div>`:'<p class="mu">Nobody on the ice. Tap a number below or a line button above.</p>')+bench}
+function fit(){const el=document.querySelector('.two');if(!el)return;const n=el.children.length,w=el.clientWidth;let c=Math.max(1,Math.floor((w+6)/156));const mx=Math.max(c,Math.min(n,Math.floor((w+6)/112)));for(;;){el.style.gridTemplateColumns=`repeat(${c},1fr)`;if(c>=mx||document.documentElement.scrollHeight<=innerHeight+2)break;c++}}
+function live(){
+ const g=G(),t=T(g.team);
+ let h=`<div class="top"><button data-a="back">‹ Back</button>${lg(t)}<b>${esc(t.name)} vs ${esc(g.opp||'Opp')}</b><span class="mu">${g.date}</span></div><div class="row cc" style="margin:4px 0"><button data-a="undo">Undo last</button><span class="mu">${g.log.length?'Last: '+lastTxt(g):''}</span><button data-a="${g.done?'reopen':'end'}">${g.done?'Reopen':'End game'}</button></div>`;
+ h+=`<div class="cc">${ctl(g,t)}</div>`;h+=cards(g,t);
+ if(ui.shot)h+=`<div class="ov"><div class="card md" style="max-width:520px"><b>${NAMES[ui.shot.k]} location</b><div class="mu">Tap where the shot was taken. Goal is at the top.</div>${rink([],1)}<div class="row" style="margin-top:8px"><button data-a="cshot">Cancel</button><button data-a="skip">Skip location</button></div></div></div>`;
+ if(ui.pen){const p=ui.pen;h+=`<div class="ov"><div class="card md"><b>Penalty</b><div class="chips">${[2,4,5,10].map(m=>`<button class="b ${p.min==m?'sel':''}" data-a="pmin" data-m="${m}">${m} min</button>`).join('')}</div><select id="rs">${REASONS.map(r=>`<option ${r==p.r?'selected':''}>${r}</option>`).join('')}</select><div class="row"><button data-a="pcancel">Cancel</button><button class="pri" data-a="pok">Add penalty</button></div></div></div>`}
+ return h;
+}
+function reports(){
+ let h='<h1>Reports</h1><div class="seg">'+['team','game','player','leaders','insights'].map(k=>`<button class="${ui.rep==k?'on':''}" data-a="rep" data-k="${k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')+'</div>';
+ if(!S.teams.length)return h+'<p class="mu">Nothing to report yet.</p>';
+ if(ui.rep=='game'){
+  if(!S.games.length)return h+'<p class="mu">No games yet.</p>';
+  if(!S.games.find(x=>x.id==ui.rg))ui.rg=S.games[S.games.length-1].id;
+  const g=S.games.find(x=>x.id==ui.rg),t=T(g.team);
+  h+=sel('rg',[...S.games].reverse().map(x=>[x.id,`${x.date} ${esc(T(x.team).name)} vs ${esc(x.opp||'Opp')}`]),g.id);
+  h+=tbl('Player',t.players.map(p=>`<tr><td>${lbl(p)}</td>${cells(eff(g,p.id))}</tr>`).join(''));
+  const pl=t.players.flatMap(p=>st(g,p.id).pens.map(x=>`<li>${lbl(p)}: ${x.min} min, ${esc(x.r)}</li>`));
+  return h+gameExtra(g,t)+'<h2>Penalties</h2>'+(pl.length?'<ul>'+pl.join('')+'</ul>':'<p class="mu">None</p>')+exb();
+ }
+ if(!T(ui.rt))ui.rt=S.teams[0].id;
+ const t=T(ui.rt),gs=S.games.filter(g=>g.team==t.id);
+ h+=sel('rt',S.teams.map(x=>[x.id,esc(x.name)]),t.id);
+ if(ui.rep=='insights')return h+insights(t,gs);
+ if(ui.rep=='leaders')return h+leaders(t,gs)+exb();
+ if(ui.rep=='team'){
+  const T0=tot();
+  let rows=t.players.map(p=>{const x=tot();gs.forEach(g=>{const s=eff(g,p.id);if(act(s))addT(x,s)});K.forEach(k=>T0[k]+=x[k]);return `<tr><td>${lbl(p)}</td><td>${x.gp}</td>${cells(x)}</tr>`}).join('');
+  rows+=`<tr class="tt"><td>Team</td><td>${gs.length}</td>${cells(T0)}</tr>`;
+  const A=agg(t,gs),k=ui.gm||'pt',gl=gs.map(g=>g.date.slice(5)),sm=f=>gs.map(g=>t.players.reduce((n,p)=>n+st(g,p.id)[f],0));return h+tbl('Player',rows,'<th>GP</th>')+'<h2>Compare players</h2>'+sel('gm',MET,k)+hbar(A.map(r=>({l:lbl(r.p),v:mv(r.x,k)})).sort((a,b)=>b.v-a.v))+'<h2>Team trends</h2>'+vbar('Goals per game',sm('g'),gl)+vbar('Shots on goal per game',sm('sog'),gl)+exb();
+ }
+ if(!t.players.find(p=>p.id==ui.rp))ui.rp=rost(t)[0]?.id;
+ const p=t.players.find(x=>x.id==ui.rp);
+ if(!p)return h+'<p class="mu">No players on this team.</p>';
+ h+=sel('rp',rost(t).map(x=>[x.id,lbl(x)]),p.id);
+ const x=tot();let log='',pl='';
+ gs.forEach(g=>{const s=eff(g,p.id);if(!act(s))return;addT(x,s);log+=`<tr><td>${g.date.slice(5)} ${esc(g.opp||'Opp')}</td>${cells(s)}</tr>`;s.pens.forEach(q=>pl+=`<li>${g.date}: ${q.min} min, ${esc(q.r)}</li>`)});
+ return h+tbl('Totals',`<tr class="tt"><td>${x.gp} GP</td>${cells(x)}</tr>`)+'<h2>Game log</h2>'+tbl('Game',log||'<tr><td colspan="10">No games yet</td></tr>')+'<h2>Penalties</h2>'+(pl?'<ul>'+pl+'</ul>':'<p class="mu">None</p>')+((pg,k)=>'<h2>Trend</h2>'+sel('gm',MET,k)+vbar(MET.find(m=>m[0]==k)[1]+' per game',pg.map(g=>mv(eff(g,p.id),k)),pg.map(g=>g.date.slice(5))))(gs.filter(g=>act(eff(g,p.id))),ui.gm||'pt')+shotsFor(gs,p.id)+exb();
+}
+function render(){
+ const y=window.scrollY;
+ $('#app').innerHTML=ui.pr?printView():ui.priv?privacy():!me?authView():ui.prof?profile():ui.game?live():ui.tab=='dash'?dash():ui.tab=='games'?games():ui.tab=='teams'?teams():reports();
+ $('#nav').style.display=(ui.game||!me||ui.pr)?'none':'flex';$('#app').style.paddingBottom=ui.game?'12px':'';
+ document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.t==ui.tab));
+ fit();window.scrollTo(0,y);
+}
+document.addEventListener('click',e=>{
+ const rk=e.target.closest('[data-rk]');if(rk&&ui.shot){const r=rk.getBoundingClientRect();rec(G(),ui.shot.p,ui.shot.k,[Math.round((e.clientX-r.left)/r.width*100),Math.round((e.clientY-r.top)/r.height*85)]);ui.shot=null;save();render();return}
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const d=b.dataset,a=d.a,g=ui.game?G():null;
+ if(a!='del'&&a!='clr')ui.cd=null;
+ if(a=='tab'){ui.tab=d.t;ui.game=null;ui.prof=null;ui.priv=false;ui.pr=null}
+ else if(a=='rep')ui.rep=d.k;
+ else if(a=='addTeam'){const v=$('#nt').value.trim();if(!v)return;S.teams.push({id:uid(),name:v,players:[]})}
+ else if(a=='addP'){const nm=$('#pm-'+d.t).value.trim();if(!nm)return;T(d.t).players.push({id:uid(),n:$('#pn-'+d.t).value.trim(),name:nm,pos:$('#pp-'+d.t).value})}
+ else if(a=='del'){
+  if(ui.cd!==d.k){ui.cd=d.k;render();return}
+  const [w,x,y,z]=d.k.split(':');if(w=='n')T(x).players.find(p=>p.id==y).notes.splice(+z,1);
+  if(w=='p')T(x).players=T(x).players.filter(p=>p.id!=y);
+  if(w=='t'){S.teams=S.teams.filter(t=>t.id!=x);S.games=S.games.filter(q=>q.team!=x)}
+  if(w=='g')S.games=S.games.filter(q=>q.id!=x);
+  ui.cd=null}
+ else if(a=='newGame'){const ng={id:uid(),team:$('#ng-t').value,opp:$('#ng-o').value.trim(),date:$('#ng-d').value||today(),stats:{},on:{},log:[],done:false};S.games.push(ng);ui.game=ng.id}
+ else if(a=='open')ui.game=d.g;
+ else if(a=='back'){ui.game=null;ui.prof=null;ui.priv=false;ui.pr=null}
+ else if(a=='stat'){if(d.k=='sv')rec(g,d.p,'sv');else if(d.k=='g'||d.k=='sog'){if(g.loc)ui.shot={p:d.p,k:d.k};else rec(g,d.p,d.k)}else{st(g,d.p)[d.k]+=+d.d;g.log.push({p:d.p,k:d.k,d:+d.d})}}
+ else if(a=='ice'){const s=st(g,d.p);if(g.on[d.p]){s.toi+=(Date.now()-g.on[d.p])/1000;delete g.on[d.p]}else g.on[d.p]=Date.now()}
+ else if(a=='end'){Object.keys(g.on).forEach(p=>{st(g,p).toi+=(Date.now()-g.on[p])/1000});g.on={};g.done=true;ui.autoOD=true}
+ else if(a=='reopen')g.done=false;
+ else if(a=='per')g.per=+d.v;
+ else if(a=='str')g.str=d.v;
+ else if(a=='an')ui.an=!ui.an;
+ else if(a=='loc')g.loc=!g.loc;
+ else if(a=='ga')ga(g);
+ else if(a=='line')setLine(g,d.l);
+ else if(a=='clearice')clearIce(g);
+ else if(a=='skip'){rec(g,ui.shot.p,ui.shot.k);ui.shot=null}
+ else if(a=='cshot')ui.shot=null;
+ else if(a=='prof')ui.prof=d.k;
+ else if(a=='addNote'){const v=$('#nn').value.trim();if(!v)return;const [ti,pi]=ui.prof.split(':'),p=T(ti).players.find(x=>x.id==pi);(p.notes=p.notes||[]).push({d:today(),t:v})}
+ else if(a=='am'){ui.am=d.m;ui.err=''}
+ else if(a=='buy')LICENSE.set(true);
+ else if(a=='unbuy')LICENSE.set(false);
+ else if(a=='bk'){backup();return}
+ else if(a=='rno')ui.pend=null;
+ else if(a=='priv')ui.priv=true;
+ else if(a=='print')ui.pr={k:ui.rep,t:ui.rep=='game'?null:ui.rt,g:ui.rg,p:ui.rp};
+ else if(a=='printall')ui.pr={k:'all',t:ui.rt};
+ else if(a=='doprint'){window.print();return}
+ else if(a=='prc')ui.prc=!ui.prc;
+ else if(a=='odc'){msLogin();return}
+ else if(a=='ods'){odDo(msSave,'Saved to OneDrive.');return}
+ else if(a=='odl'){odDo(msLoad,'Review the backup below, then tap Replace.');return}
+ else if(a=='odx'){try{localStorage.removeItem('hk-ms:'+me)}catch(e){}ui.od='OneDrive disconnected.'}
+ else if(a=='clr'){if(ui.cd!=='clr'){ui.cd='clr';render();return}S={teams:[],games:[]};ui.cd=null;ui.game=null;ui.prof=null;ui.pend=null;ui.bk='All data cleared.'}
+ else if(a=='rs')ui.rs=d.v;
+ else if(a=='rok'){S=ui.pend;ui.pend=null;ui.bk='Backup restored.'}
+ else if(a=='auth'){doAuth();return}
+ else if(a=='out'){me=null;KEY='hk';S={teams:[],games:[]};try{localStorage.removeItem('hk-ses')}catch(e){}ui.game=null;ui.prof=null;render();return}
+ else if(a=='dl'){dl(d.f);return}
+ else if(a=='undo'){const l=g.log.pop();if(l){const ev=(g.ev||[]).find(x=>x.id==l.e);if(ev){if(ev.gk)st(g,ev.gk).ga--;g.ev=g.ev.filter(x=>x!=ev);(ev.on||[]).forEach(q=>st(g,q).pm+=ev.k=='g'?-1:1)}if(l.k=='pen'){const s=st(g,l.p),q=s.pens.pop();if(q)s.pim-=q.min}else if(l.k!='ga')st(g,l.p)[l.k]-=l.d}}
+ else if(a=='pen')ui.pen={p:d.p,min:2,r:REASONS[0]};
+ else if(a=='pmin'){ui.pen.r=$('#rs').value;ui.pen.min=+d.m}
+ else if(a=='pcancel')ui.pen=null;
+ else if(a=='pok'){const s=st(g,ui.pen.p),r=$('#rs').value;s.pens.push({min:ui.pen.min,r});s.pim+=ui.pen.min;g.log.push({p:ui.pen.p,k:'pen',d:0});ui.pen=null}
+ save();render();if(ui.autoOD){ui.autoOD=false;if(MS_CLIENT_ID&&msGet())odDo(msSave,'Saved to OneDrive.')}
+});
+document.addEventListener('change',e=>{const rs=e.target.dataset.restore;if(rs){const f0=e.target.files[0];if(f0)f0.text().then(t=>{try{const o=JSON.parse(t);if(!o||!o.S||!Array.isArray(o.S.teams)||!Array.isArray(o.S.games))throw 0;ui.pend=o.S;ui.bk=''}catch(x){ui.pend=null;ui.bk='That file is not a Hockey Tracker backup.'}render()});return}const f=e.target.files&&e.target.files[0],lgo=e.target.dataset.logo,pim=e.target.dataset.pimg;if(f&&(lgo||pim)){shrink(f,lgo?220:300,lgo?'image/png':'image/jpeg',u=>{if(lgo)T(lgo).logo=u;else{const [a,b]=pim.split(':');T(a).players.find(p=>p.id==b).img=u}save();render()});return}const po=e.target.dataset.pos;if(po){const [a,b]=po.split(':');T(a).players.find(p=>p.id==b).pos=e.target.value;save();return}const ln=e.target.dataset.ln;if(ln){const [a,b]=ln.split(':');T(a).players.find(p=>p.id==b).line=e.target.value;save();return}const k=e.target.dataset.sel;if(!k)return;ui[k]=e.target.value;if(k=='rt')ui.rp='';render()});
+setInterval(()=>{if(!ui.game)return;const g=G();if(!g)return;document.querySelectorAll('[data-toi]').forEach(el=>{el.textContent=fmt(toiOf(g,el.dataset.toi))})},1000);
+addEventListener('resize',()=>fit());render();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));if(MS_CLIENT_ID)msReturn().then(()=>render());
+</script></body></html>
